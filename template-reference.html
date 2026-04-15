@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Program Design — Agent Growth Architects</title>
+<style>
+:root {
+  --bg: #0b0f1a;
+  --bg-card: #131825;
+  --bg-alt: #171d2d;
+  --border: rgba(255,255,255,0.07);
+  --text: #e4eaf4;
+  --muted: rgba(228,234,244,0.5);
+  --dim: rgba(228,234,244,0.28);
+  --pri: #63b3ff;
+  --pri-g: rgba(99,179,255,0.12);
+  --grn: #34d399;
+  --grn-bg: rgba(52,211,153,0.1);
+  --amb: #fbbf24;
+  --amb-bg: rgba(251,191,36,0.1);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --pur: #a78bfa;
+  --cor: #fb923c;
+  --teal: #2dd4bf;
+  --font: -apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Helvetica,Arial,sans-serif;
+  --mono: 'SF Mono','Fira Code','Consolas',monospace;
+  --r: 14px;
+  --rs: 10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased}
+
+/* ── LAYOUT ── */
+.top-bar{max-width:1280px;margin:0 auto;padding:0 clamp(1rem,3vw,2rem)}
+.header{padding:clamp(2rem,4vw,4rem) 0 clamp(1.5rem,2vw,2.5rem);border-bottom:1px solid var(--border)}
+.badge{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);background:var(--pri-g);padding:.35em 1em;border-radius:99px;margin-bottom:1rem}
+.header h1{font-size:clamp(1.5rem,1rem+2.5vw,2.5rem);font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.header p{color:var(--muted);font-size:.95rem;margin-top:.3rem}
+.header .meta{margin-top:.8rem;font-size:.75rem;color:var(--dim)}
+
+/* Input pills row */
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+.pill{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rs);padding:.55rem .9rem;font-size:.78rem}
+.pill b{display:block;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:600;margin-bottom:.1rem}
+
+/* ── KPI STRIP ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.6rem;padding:1.5rem 0;border-bottom:1px solid var(--border)}
+.kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center}
+.kpi .v{font-size:1.5rem;font-weight:800;font-family:var(--mono);line-height:1.2}
+.kpi .l{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem}
+
+/* ── TWO-COL CALC LAYOUT ── */
+.calc-wrap{display:grid;grid-template-columns:360px 1fr;gap:2rem;padding:2rem 0;align-items:start}
+@media(max-width:900px){.calc-wrap{grid-template-columns:1fr}}
+.inputs-col{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+.inputs-col::-webkit-scrollbar{width:4px}
+.inputs-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.outputs-col{display:flex;flex-direction:column;gap:1.5rem}
+
+/* ── INPUT SECTIONS ── */
+.in-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:.75rem}
+.in-section h3{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:1rem}
+.sg{margin-bottom:1rem}
+.sg:last-child{margin-bottom:0}
+.sg label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.3rem}
+.sg label span{font-weight:700;color:var(--text);font-family:var(--mono);font-size:.82rem}
+input[type="range"]{-webkit-appearance:none;width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--pri);cursor:pointer;box-shadow:0 0 8px rgba(99,179,255,.3)}
+.sg .hint{font-size:.68rem;color:var(--dim);margin-top:.2rem}
+
+/* ── OUTPUT CARDS ── */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem}
+.card h3{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:1rem}
+
+/* ── CHANNEL COMPARISON ── */
+.ch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+@media(max-width:700px){.ch-grid{grid-template-columns:1fr}}
+.ch-card{background:var(--bg-alt);border:1px solid var(--border);border-radius:var(--rs);padding:1.1rem;position:relative}
+.ch-card--best{border-color:var(--grn);box-shadow:0 0 16px rgba(52,211,153,.06)}
+.ch-card--best::after{content:'BEST ROI';position:absolute;top:-.5rem;right:.75rem;font-size:.55rem;font-weight:800;letter-spacing:.1em;color:var(--grn);background:var(--bg-card);padding:0 .4rem}
+.ch-name{font-weight:700;font-size:.9rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
+.ch-dot{width:8px;height:8px;border-radius:50%}
+.ch-row{display:flex;justify-content:space-between;font-size:.78rem;padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.ch-row:last-child{border-bottom:none}
+.ch-row .val{font-weight:700;font-family:var(--mono)}
+
+/* ── FUNNEL (interactive) ── */
+.fn-stage{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:.7rem;margin-bottom:.35rem}
+.fn-lbl{font-size:.78rem;font-weight:600}
+.fn-track{height:30px;background:rgba(255,255,255,.04);border-radius:var(--rs);overflow:hidden}
+.fn-fill{height:100%;border-radius:var(--rs);display:flex;align-items:center;padding-left:.6rem;font-size:.72rem;font-weight:700;color:var(--bg);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.fn-cnt{font-weight:700;font-family:var(--mono);text-align:right;font-size:.82rem}
+.fn-conv{text-align:center;font-size:.65rem;color:var(--dim);padding:.1rem 0;margin-left:120px}
+
+/* ── PROJECTION TABLE ── */
+.pt{width:100%;border-collapse:collapse;font-size:.72rem;font-family:var(--mono)}
+.pt th{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:.55rem .35rem;border-bottom:1px solid var(--border);text-align:right;font-family:var(--font)}
+.pt th:first-child{text-align:left}
+.pt td{padding:.45rem .35rem;border-bottom:1px solid rgba(255,255,255,.02);text-align:right}
+.pt td:first-child{text-align:left;color:var(--muted)}
+.pt tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ── SVG CHART ── */
+.chart-box{width:100%;height:200px;margin-bottom:.5rem}
+.chart-box svg{width:100%;height:100%}
+.chart-legend{display:flex;gap:1.2rem;justify-content:center;font-size:.72rem;color:var(--muted)}
+.chart-legend b{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:.3rem;vertical-align:middle}
+
+/* ── SCORECARD ── */
+.sc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem}
+.sc-row{display:grid;grid-template-columns:200px 1fr 50px;align-items:center;gap:.8rem;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.sc-row:last-child{border-bottom:none}
+.sc-nm{font-weight:700;font-size:.85rem}
+.sc-nm small{display:block;font-weight:400;font-size:.7rem;color:var(--dim);margin-top:.05rem}
+.sc-bars{display:flex;gap:2px;height:22px}
+.sc-bar{border-radius:3px;transition:width .6s cubic-bezier(.16,1,.3,1);position:relative;cursor:default}
+.sc-bar:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--bg-alt);border:1px solid var(--border);color:var(--text);font-size:.65rem;padding:.15rem .4rem;border-radius:4px;white-space:nowrap;z-index:5;pointer-events:none}
+.sc-sc{font-weight:800;font-size:1rem;text-align:right;color:var(--pri);font-family:var(--mono)}
+.sc-leg{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.75rem;padding-top:.6rem;border-top:1px solid var(--border)}
+.sc-leg span{display:flex;align-items:center;gap:.3rem;font-size:.65rem;color:var(--muted)}
+.sc-leg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* ── DETAILS ── */
+details{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:.4rem}
+details summary{padding:.75rem 1rem;cursor:pointer;font-weight:600;font-size:.85rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::after{content:'+';font-size:1.1rem;color:var(--dim)}
+details[open] summary::after{content:'\2212'}
+.dc{padding:0 1rem 1rem;font-size:.82rem;color:var(--muted);line-height:1.65}
+
+/* ── COMMISSION CARDS ── */
+.comm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.75rem}
+.comm-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;position:relative}
+.comm-card--rec{border-color:var(--grn)}
+.comm-card--rec::before{content:'RECOMMENDED';position:absolute;top:-.5rem;left:.8rem;font-size:.55rem;font-weight:800;letter-spacing:.1em;color:var(--grn);background:var(--bg);padding:0 .4rem}
+.comm-card h4{font-weight:700;font-size:.95rem;margin-bottom:.4rem}
+.comm-card .amt{font-size:1.5rem;font-weight:800;color:var(--pri);font-family:var(--mono);margin-bottom:.4rem}
+.comm-card p{font-size:.78rem;color:var(--muted);line-height:1.55}
+
+/* ── GO/NO-GO ── */
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+@media(max-width:640px){.tl{grid-template-columns:1fr}}
+.tl-c{border-radius:var(--r);padding:1.25rem}
+.tl-go{background:var(--grn-bg);border:1px solid rgba(52,211,153,.2)}
+.tl-opt{background:var(--amb-bg);border:1px solid rgba(251,191,36,.2)}
+.tl-stop{background:var(--red-bg);border:1px solid rgba(248,113,113,.2)}
+.tl-c h4{font-weight:800;font-size:.88rem;margin-bottom:.6rem}
+.tl-go h4{color:var(--grn)}.tl-opt h4{color:var(--amb)}.tl-stop h4{color:var(--red)}
+.tl-c ul{list-style:none;font-size:.72rem;color:var(--muted)}
+.tl-c li{padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.tl-c li:last-child{border-bottom:none}
+
+/* ── BUDGET TABLE ── */
+.bt{width:100%;border-collapse:collapse;font-size:.82rem}
+.bt th{text-align:left;font-weight:600;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;padding:.6rem .4rem;border-bottom:1px solid var(--border)}
+.bt td{padding:.6rem .4rem;border-bottom:1px solid rgba(255,255,255,.03)}
+.bt tr:last-child td{border-bottom:none;font-weight:700;border-top:2px solid var(--border);padding-top:.75rem}
+.bt td:last-child{text-align:right;font-family:var(--mono);font-weight:600}
+
+/* ── GANTT ── */
+.gantt-w{overflow-x:auto}
+.gantt{display:grid;grid-template-columns:140px repeat(8,1fr);gap:2px;font-size:.72rem;min-width:550px}
+.gantt .gh{font-weight:600;color:var(--muted);text-align:center;padding:.4rem 0;border-bottom:1px solid var(--border)}
+.gantt .gr{font-weight:600;padding:.45rem 0;display:flex;align-items:center}
+.gantt .gc{padding:.35rem .1rem;display:flex;align-items:center;justify-content:center}
+.gantt .gb{width:100%;height:20px;border-radius:3px}
+
+/* ── SECTIONS ── */
+.sec{padding:clamp(2rem,2rem+2vw,4rem) 0;border-bottom:1px solid var(--border)}
+.sec:last-of-type{border-bottom:none}
+.sec-label{font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:.35rem}
+.sec-title{font-size:1.25rem;font-weight:800;margin-bottom:1.25rem;letter-spacing:-.01em}
+
+.footer{padding:1.5rem 0;text-align:center;font-size:.68rem;color:var(--dim);border-top:1px solid var(--border)}
+
+/* ── COMMISSION TABS ── */
+.cm-tab{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);font-size:.7rem;font-weight:600;padding:.45rem .3rem;cursor:pointer;font-family:var(--font);letter-spacing:.02em;transition:all .15s}
+.cm-tab:first-child{border-radius:var(--rs) 0 0 var(--rs)}
+.cm-tab:last-child{border-radius:0 var(--rs) var(--rs) 0}
+.cm-tab--active{background:var(--pri-g);color:var(--pri);border-color:rgba(99,179,255,.3)}
+
+@media print{
+  body{background:#fff;color:#111;font-size:10pt}
+  .inputs-col{position:static !important;max-height:none !important}
+  .calc-wrap{grid-template-columns:1fr}
+  .card,.kpi,.sc,.comm-card,details{background:#fff;border:1px solid #ddd}
+  input[type="range"]{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top-bar">
+
+<!-- ════ HEADER ════ -->
+<header class="header">
+  <div class="badge">Partner Program Design</div>
+  <h1>Agent Growth Architects</h1>
+  <p>Partner acquisition channel for a growth agency specializing in partner programs & street teams</p>
+  <div class="meta">April 15, 2026 &middot; Worldwide</div>
+  <div class="pills">
+    <div class="pill"><b>Service</b>Partner Programs & Street Teams</div>
+    <div class="pill"><b>Pricing</b>$1,500 setup + $3,500/mo retainer</div>
+    <div class="pill"><b>Success Fee</b>$30/deal</div>
+    <div class="pill"><b>Client Life</b>12 months</div>
+    <div class="pill"><b>Margin</b>25%</div>
+    <div class="pill"><b>Referral Share</b>50% organic today</div>
+  </div>
+</header>
+
+<!-- ════ KPI STRIP ════ -->
+<div class="kpi-row">
+  <div class="kpi"><div class="v" id="k-pcac" style="color:var(--grn)">$—</div><div class="l">Partner CAC</div></div>
+  <div class="kpi"><div class="v" id="k-lcac" style="color:var(--red)">$—</div><div class="l">LinkedIn Outreach CAC</div></div>
+  <div class="kpi"><div class="v" id="k-ecac" style="color:var(--red)">$—</div><div class="l">Cold Email CAC</div></div>
+  <div class="kpi"><div class="v" id="k-save" style="color:var(--pri)">—</div><div class="l">Partner Advantage (12mo)</div></div>
+  <div class="kpi"><div class="v" id="k-pb" style="color:var(--grn)">—</div><div class="l">Payback Period</div></div>
+  <div class="kpi"><div class="v" id="k-roi" style="color:var(--grn)">—</div><div class="l">12-Month ROI</div></div>
+</div>
+
+<!-- ════ CALCULATOR (2-col sticky) ════ -->
+<div class="calc-wrap">
+
+  <!-- ─── LEFT: INPUTS ─── -->
+  <div class="inputs-col">
+
+    <div class="in-section">
+      <h3>Commission Model</h3>
+      <div style="display:flex;gap:2px;margin-bottom:1rem">
+        <button class="cm-tab cm-tab--active" data-model="revshare" onclick="switchModel('revshare')">Revenue Share</button>
+        <button class="cm-tab" data-model="onetime" onclick="switchModel('onetime')">One-Time</button>
+        <button class="cm-tab" data-model="hybrid" onclick="switchModel('hybrid')">Hybrid</button>
+      </div>
+      <!-- Revenue Share inputs -->
+      <div id="cm-revshare">
+        <div class="sg">
+          <label>% of monthly retainer <span id="v-pct">8%</span></label>
+          <input type="range" id="s-pct" min="3" max="20" value="8" step="1">
+        </div>
+        <div class="sg">
+          <label>Commission duration <span id="v-dur">12 mo</span></label>
+          <input type="range" id="s-dur" min="3" max="24" value="12" step="1">
+        </div>
+      </div>
+      <!-- One-Time inputs -->
+      <div id="cm-onetime" style="display:none">
+        <div class="sg">
+          <label>Flat fee per referral <span id="v-flat">$750</span></label>
+          <input type="range" id="s-flat" min="100" max="3000" value="750" step="50">
+        </div>
+      </div>
+      <!-- Hybrid inputs -->
+      <div id="cm-hybrid" style="display:none">
+        <div class="sg">
+          <label>Upfront fee <span id="v-base">$500</span></label>
+          <input type="range" id="s-base" min="0" max="2000" value="500" step="50">
+          <div class="hint">One-time payment on client signup</div>
+        </div>
+        <div class="sg">
+          <label>+ % of retainer <span id="v-hpct">5%</span></label>
+          <input type="range" id="s-hpct" min="1" max="15" value="5" step="1">
+        </div>
+        <div class="sg">
+          <label>For how many months <span id="v-hdur">6 mo</span></label>
+          <input type="range" id="s-hdur" min="1" max="24" value="6" step="1">
+        </div>
+      </div>
+      <!-- Recommendation badge -->
+      <div id="cm-rec" style="margin-top:.75rem;padding:.65rem .85rem;border-radius:var(--rs);font-size:.75rem;line-height:1.5;border:1px solid var(--border);background:var(--bg-alt)"></div>
+    </div>
+
+    <div class="in-section">
+      <h3>Partner Activity</h3>
+      <div class="sg">
+        <label>Referrals / partner / month <span id="v-ref">0.3</span></label>
+        <input type="range" id="s-ref" min="0.1" max="2" value="0.3" step="0.1">
+      </div>
+      <div class="sg">
+        <label>Partner lifetime (months) <span id="v-plt">18</span></label>
+        <input type="range" id="s-plt" min="6" max="36" value="18" step="1">
+      </div>
+    </div>
+
+    <div class="in-section">
+      <h3>Competing Channels (benchmarks)</h3>
+      <div class="sg">
+        <label>LinkedIn outreach CAC <span id="v-li">$2,800</span></label>
+        <input type="range" id="s-li" min="1000" max="6000" value="2800" step="100">
+        <div class="hint">One-time cost per client. No residual value.</div>
+      </div>
+      <div class="sg">
+        <label>Cold email CAC <span id="v-em">$3,200</span></label>
+        <input type="range" id="s-em" min="1000" max="8000" value="3200" step="100">
+        <div class="hint">One-time cost per client. No residual value.</div>
+      </div>
+    </div>
+
+    <div class="in-section">
+      <h3>Partner Acquisition Funnel</h3>
+      <div class="sg">
+        <label>Monthly outreach <span id="v-out">200</span></label>
+        <input type="range" id="s-out" min="30" max="5000" value="200" step="10">
+      </div>
+      <div class="sg">
+        <label>Response rate <span id="v-rr">20%</span></label>
+        <input type="range" id="s-rr" min="5" max="50" value="20" step="1">
+      </div>
+      <div class="sg">
+        <label>Response &rarr; Call <span id="v-cr">40%</span></label>
+        <input type="range" id="s-cr" min="10" max="80" value="40" step="5">
+      </div>
+      <div class="sg">
+        <label>Call &rarr; Signed <span id="v-sr">50%</span></label>
+        <input type="range" id="s-sr" min="10" max="80" value="50" step="5">
+      </div>
+      <div class="sg">
+        <label>Signed &rarr; Activated <span id="v-ar">40%</span></label>
+        <input type="range" id="s-ar" min="10" max="80" value="40" step="5">
+      </div>
+    </div>
+
+    <div class="in-section">
+      <h3>Program Overhead</h3>
+      <div class="sg">
+        <label>Monthly mgmt cost <span id="v-oh">$2,000</span></label>
+        <input type="range" id="s-oh" min="500" max="8000" value="2000" step="250">
+        <div class="hint">Partner manager + tooling. Amortized across all referrals.</div>
+      </div>
+    </div>
+
+    <div class="in-section">
+      <h3>Starting Point</h3>
+      <div class="sg">
+        <label>Existing partners <span id="v-sp">3</span></label>
+        <input type="range" id="s-sp" min="0" max="20" value="3" step="1">
+        <div class="hint">Partners you already have. New ones come from funnel above.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RIGHT: OUTPUTS ─── -->
+  <div class="outputs-col">
+
+    <!-- Channel Comparison -->
+    <div class="card">
+      <h3>Channel Comparison: Cost per Client</h3>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:1rem">LinkedIn and cold email produce one client per spend. A partner costs more to recruit, but generates clients <strong style="color:var(--text)">repeatedly for months or years</strong>.</p>
+      <div class="ch-grid">
+        <div class="ch-card" id="chc-li">
+          <div class="ch-name"><div class="ch-dot" style="background:#0a66c2"></div> LinkedIn Outreach</div>
+          <div class="ch-row"><span>Effective CAC / client</span><span class="val" id="ch-li-cac">$2,800</span></div>
+          <div class="ch-row"><span>12-mo margin per $1 spent</span><span class="val" id="ch-li-12">$—</span></div>
+        </div>
+        <div class="ch-card" id="chc-em">
+          <div class="ch-name"><div class="ch-dot" style="background:var(--amb)"></div> Cold Email</div>
+          <div class="ch-row"><span>Effective CAC / client</span><span class="val" id="ch-em-cac">$3,200</span></div>
+          <div class="ch-row"><span>12-mo margin per $1 spent</span><span class="val" id="ch-em-12">$—</span></div>
+        </div>
+        <div class="ch-card" id="chc-p">
+          <div class="ch-name"><div class="ch-dot" style="background:var(--grn)"></div> Partner Channel</div>
+          <div class="ch-row"><span>Effective CAC / client</span><span class="val" id="ch-p-cac">$—</span></div>
+          <div class="ch-row"><span>12-mo margin per $1 spent</span><span class="val" id="ch-p-12">$—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Funnel -->
+    <div class="card">
+      <h3>Partner Acquisition Funnel (monthly)</h3>
+      <div id="funnel"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)">
+        <span style="font-size:.78rem;color:var(--muted)">New partners / month</span>
+        <span style="font-size:1.2rem;font-weight:800;color:var(--pri);font-family:var(--mono)" id="fn-partners">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:.3rem">
+        <span style="font-size:.78rem;color:var(--muted)">Activated / month (first referral)</span>
+        <span style="font-size:1.2rem;font-weight:800;color:var(--grn);font-family:var(--mono)" id="fn-activated">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:.3rem;padding-top:.5rem;border-top:1px solid var(--border)">
+        <span style="font-size:.78rem;color:var(--muted)">Cost per activated partner</span>
+        <span style="font-size:1.2rem;font-weight:800;color:var(--amb);font-family:var(--mono)" id="fn-costper">$—</span>
+      </div>
+      <div style="font-size:.65rem;color:var(--dim);margin-top:.2rem">= Program overhead &divide; activated partners. Lower conversion rates = higher cost per partner.</div>
+    </div>
+
+
+    <!-- 12-Month Projection -->
+    <div class="card">
+      <h3>12-Month Projection</h3>
+      <div class="chart-box" id="proj-chart"></div>
+      <div class="chart-legend">
+        <span><b style="background:var(--grn)"></b> Cum. Revenue (margin)</span>
+        <span><b style="background:var(--red)"></b> Cum. Cost (recruit + commission)</span>
+      </div>
+      <div style="overflow-x:auto;margin-top:1rem">
+        <table class="pt">
+          <thead><tr><th>Mo</th><th>Partners</th><th>Referrals</th><th>Margin</th><th>Cost</th><th>Cum. Margin</th><th>Cum. Cost</th><th>Cum. CAC</th><th>Net</th></tr></thead>
+          <tbody id="proj-tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ COMMISSION MODEL COMPARISON ════ -->
+<section class="sec">
+  <div class="sec-label">Commission Structure</div>
+  <h2 class="sec-title">Model Comparison (live from calculator)</h2>
+
+  <div class="comm-grid">
+    <div class="comm-card comm-card--rec" id="cmd-revshare">
+      <h4>Revenue Share</h4>
+      <div class="amt" id="cmd-revshare-total">$3,360</div>
+      <p style="font-size:.78rem;color:var(--muted)">Partner earns % of retainer monthly while the client stays. Ongoing income keeps them actively promoting and referring quality clients.</p>
+      <div style="display:flex;justify-content:space-between;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);font-size:.75rem">
+        <span style="color:var(--dim)">Effective CAC</span>
+        <span style="font-weight:700;font-family:var(--mono)" id="cmd-revshare-cac">$—</span>
+      </div>
+    </div>
+    <div class="comm-card" id="cmd-onetime">
+      <h4>One-Time Fee</h4>
+      <div class="amt" id="cmd-onetime-total">$750</div>
+      <p style="font-size:.78rem;color:var(--muted)">Single payout on client signup. Simple accounting, instant reward. But no ongoing incentive for quality or continued referrals.</p>
+      <div style="display:flex;justify-content:space-between;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);font-size:.75rem">
+        <span style="color:var(--dim)">Effective CAC</span>
+        <span style="font-weight:700;font-family:var(--mono)" id="cmd-onetime-cac">$—</span>
+      </div>
+    </div>
+    <div class="comm-card" id="cmd-hybrid">
+      <h4>Hybrid</h4>
+      <div class="amt" id="cmd-hybrid-total">$755</div>
+      <p style="font-size:.78rem;color:var(--muted)">Upfront fee on signup + recurring % of retainer for a set number of months. Combines instant motivation with ongoing retention incentive.</p>
+      <div style="display:flex;justify-content:space-between;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);font-size:.75rem">
+        <span style="color:var(--dim)">Effective CAC</span>
+        <span style="font-weight:700;font-family:var(--mono)" id="cmd-hybrid-cac">$—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SCORECARD (full-width below calculator) ════ -->
+<section class="sec">
+  <div class="sec-label">Partner Segments</div>
+  <h2 class="sec-title">Segment Scorecard</h2>
+
+  <div class="sc">
+    <div class="sc-row">
+      <div class="sc-nm">Growth Consultants / fCMOs<small>Independent advisors, RevOps</small></div>
+      <div class="sc-bars">
+        <div class="sc-bar" style="width:31.5%;background:var(--pri)" data-t="Fit: 9/10"></div>
+        <div class="sc-bar" style="width:22.5%;background:var(--pur)" data-t="Motivation: 9/10"></div>
+        <div class="sc-bar" style="width:14%;background:var(--grn)" data-t="Pool: 7/10"></div>
+        <div class="sc-bar" style="width:8%;background:var(--amb)" data-t="Access: 8/10"></div>
+        <div class="sc-bar" style="width:8%;background:var(--cor)" data-t="Speed: 8/10"></div>
+      </div>
+      <div class="sc-sc">8.5</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-nm">Marketing Agencies<small>SEO, PPC, content, branding</small></div>
+      <div class="sc-bars">
+        <div class="sc-bar" style="width:28%;background:var(--pri)" data-t="Fit: 8/10"></div>
+        <div class="sc-bar" style="width:20%;background:var(--pur)" data-t="Motivation: 8/10"></div>
+        <div class="sc-bar" style="width:18%;background:var(--grn)" data-t="Pool: 9/10"></div>
+        <div class="sc-bar" style="width:7%;background:var(--amb)" data-t="Access: 7/10"></div>
+        <div class="sc-bar" style="width:7%;background:var(--cor)" data-t="Speed: 7/10"></div>
+      </div>
+      <div class="sc-sc">8.0</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-nm">Accelerator Managers<small>Program directors, EIRs</small></div>
+      <div class="sc-bars">
+        <div class="sc-bar" style="width:28%;background:var(--pri)" data-t="Fit: 8/10"></div>
+        <div class="sc-bar" style="width:17.5%;background:var(--pur)" data-t="Motivation: 7/10"></div>
+        <div class="sc-bar" style="width:10%;background:var(--grn)" data-t="Pool: 5/10"></div>
+        <div class="sc-bar" style="width:7%;background:var(--amb)" data-t="Access: 7/10"></div>
+        <div class="sc-bar" style="width:8%;background:var(--cor)" data-t="Speed: 8/10"></div>
+      </div>
+      <div class="sc-sc">7.2</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-nm">Community Leaders<small>Newsletter, podcast, Slack</small></div>
+      <div class="sc-bars">
+        <div class="sc-bar" style="width:24.5%;background:var(--pri)" data-t="Fit: 7/10"></div>
+        <div class="sc-bar" style="width:17.5%;background:var(--pur)" data-t="Motivation: 7/10"></div>
+        <div class="sc-bar" style="width:12%;background:var(--grn)" data-t="Pool: 6/10"></div>
+        <div class="sc-bar" style="width:8%;background:var(--amb)" data-t="Access: 8/10"></div>
+        <div class="sc-bar" style="width:6%;background:var(--cor)" data-t="Speed: 6/10"></div>
+      </div>
+      <div class="sc-sc">6.9</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-nm">Business Coaches<small>EOS, Vistage, YPO</small></div>
+      <div class="sc-bars">
+        <div class="sc-bar" style="width:24.5%;background:var(--pri)" data-t="Fit: 7/10"></div>
+        <div class="sc-bar" style="width:15%;background:var(--pur)" data-t="Motivation: 6/10"></div>
+        <div class="sc-bar" style="width:16%;background:var(--grn)" data-t="Pool: 8/10"></div>
+        <div class="sc-bar" style="width:7%;background:var(--amb)" data-t="Access: 7/10"></div>
+        <div class="sc-bar" style="width:6%;background:var(--cor)" data-t="Speed: 6/10"></div>
+      </div>
+      <div class="sc-sc">6.8</div>
+    </div>
+    <div class="sc-leg">
+      <span><i style="background:var(--pri)"></i> Audience Fit 35%</span>
+      <span><i style="background:var(--pur)"></i> Motivation 25%</span>
+      <span><i style="background:var(--grn)"></i> Pool Size 20%</span>
+      <span><i style="background:var(--amb)"></i> Accessibility 10%</span>
+      <span><i style="background:var(--cor)"></i> Speed 10%</span>
+    </div>
+  </div>
+
+  <div style="margin-top:.75rem">
+    <details><summary>Growth Consultants / fCMOs &mdash; Rationale</summary><div class="dc">
+      <strong>Why they fit:</strong> These professionals advise companies on growth strategy daily. When a client needs a partner channel or street team, recommending AGA is a natural extension &mdash; not a stretch. Their audience (Series A-C founders, SMB CEOs) overlaps almost perfectly with AGA's ICP.<br><br>
+      <strong>Motivation:</strong> Recurring 8% commission means ongoing passive income as long as the client stays. More importantly, a successful partner program makes their strategic advice tangible. Many already recommend tools and services informally; this formalizes what they'd do anyway.<br><br>
+      <strong>Reach:</strong> LinkedIn (very active), Slack communities (Pavilion, RevGenius, Exit Five), podcasts, warm intros.
+    </div></details>
+    <details><summary>Non-Competing Marketing Agencies &mdash; Rationale</summary><div class="dc">
+      <strong>Why they fit:</strong> SEO, PPC, branding agencies hear "we need more channels" all the time. Partner programs are not what they offer, making AGA a non-competing complement. The agency adds value by bringing in AGA.<br><br>
+      <strong>Motivation:</strong> Revenue share + client retention. If their client grows through AGA's work, the client stays longer and spends more on the referring agency too. Some may want to white-label or co-sell.
+    </div></details>
+    <details><summary>Accelerator / Incubator Managers &mdash; Rationale</summary><div class="dc">
+      <strong>Why they fit:</strong> Portfolio companies need growth channels fast. One relationship with a program manager unlocks multiple warm intros per quarter. Lower pool size (5-10k globally) but high leverage per partner.
+    </div></details>
+  </div>
+</section>
+
+<!-- ════ PILOT PLAN ════ -->
+<section class="sec">
+  <div class="sec-label">Pilot Plan</div>
+  <h2 class="sec-title">2-Month Pilot</h2>
+
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="gantt-w"><div class="gantt">
+      <div class="gh"></div><div class="gh">W1</div><div class="gh">W2</div><div class="gh">W3</div><div class="gh">W4</div><div class="gh">W5</div><div class="gh">W6</div><div class="gh">W7</div><div class="gh">W8</div>
+      <div class="gr">Infrastructure</div>
+      <div class="gc"><div class="gb" style="background:var(--pur);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--pur);opacity:.6"></div></div>
+      <div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div>
+      <div class="gr">Outreach & Recruit</div>
+      <div class="gc"></div>
+      <div class="gc"><div class="gb" style="background:var(--pri);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--pri);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--pri);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--pri);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--pri);opacity:.6"></div></div>
+      <div class="gc"></div><div class="gc"></div>
+      <div class="gr">Activate Partners</div>
+      <div class="gc"></div><div class="gc"></div><div class="gc"></div>
+      <div class="gc"><div class="gb" style="background:var(--grn);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--grn);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--grn);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--grn);opacity:.6"></div></div>
+      <div class="gc"></div>
+      <div class="gr">Validate & Decide</div>
+      <div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div><div class="gc"></div>
+      <div class="gc"><div class="gb" style="background:var(--amb);opacity:.6"></div></div>
+      <div class="gc"><div class="gb" style="background:var(--amb);opacity:.6"></div></div>
+    </div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem">
+    <div class="card">
+      <h3>Budget Breakdown</h3>
+      <table class="bt">
+        <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Partner program manager (part-time, 2 mo)</td><td>$4,000</td></tr>
+          <tr><td>LinkedIn Sales Navigator + outreach tooling</td><td>$400</td></tr>
+          <tr><td>Partner landing page + onboarding kit</td><td>$500</td></tr>
+          <tr><td>Commission budget (est. 3-4 activated)</td><td>$840 &ndash; $1,120</td></tr>
+          <tr><td><strong>Total Pilot</strong></td><td><strong>$5,740 &ndash; $6,020</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>What You Get for $6k</h3>
+      <ul style="list-style:none;font-size:.82rem;color:var(--muted);line-height:1.7">
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">Partner signup flow + referral tracking</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">Onboarding materials + partner playbook</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">400 targeted LinkedIn outreach messages</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">~30-40 qualification calls with prospects</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">8+ signed partners across 2-3 segments</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">3+ activated partners (first referral)</li>
+        <li style="padding:.3rem 0">Full funnel data for Go/No-Go decision</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-c tl-go"><h4>GO &rarr; Scale</h4><ul>
+      <li>&ge; 8 partners signed</li><li>&ge; 3 activated (first referral)</li><li>&ge; 2 deals closed</li><li>Partner CAC &lt; LinkedIn CAC</li><li>&ge; 2 segments performing</li>
+    </ul></div>
+    <div class="tl-c tl-opt"><h4>OPTIMIZE &rarr; Extend 1mo</h4><ul>
+      <li>4&ndash;7 partners signed</li><li>1&ndash;2 activated</li><li>1 deal in pipeline</li><li>1 segment showing promise</li>
+    </ul></div>
+    <div class="tl-c tl-stop"><h4>STOP</h4><ul>
+      <li>&lt; 4 partners signed</li><li>0 activated</li><li>0 pipeline</li><li>No segment traction</li>
+    </ul></div>
+  </div>
+</section>
+
+<footer class="footer">
+  Generated by Partner Program Designer &middot; April 15, 2026<br>
+  LinkedIn & cold email CAC are B2B agency benchmarks. Actual results depend on execution, market, and partner engagement.
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const C = {
+  price: 3500, setup: 1500, margin: 25, retention: 12,
+  get annualRev(){ return this.setup + this.price * this.retention },
+  get annualMargin(){ return this.annualRev * this.margin / 100 },
+  get monthlyMargin(){ return this.price * this.margin / 100 }
+};
+
+// Sliders
+const $ = id => document.getElementById(id);
+const sl = (id) => +$(id).value;
+let activeModel = 'revshare';
+
+function fmt(n, pre){
+  pre = pre||'';
+  if(!isFinite(n)) return pre+'---';
+  if(Math.abs(n)>=1e6) return pre+(n/1e6).toFixed(1)+'M';
+  if(Math.abs(n)>=1000) return pre+Math.round(n).toLocaleString('en-US');
+  if(n%1===0) return pre+n.toString();
+  return pre+n.toFixed(1);
+}
+
+// Model switching
+window.switchModel = function(model){
+  activeModel = model;
+  ['revshare','onetime','hybrid'].forEach(m => {
+    $('cm-'+m).style.display = m === model ? 'block' : 'none';
+  });
+  document.querySelectorAll('.cm-tab').forEach(t => {
+    t.classList.toggle('cm-tab--active', t.dataset.model === model);
+  });
+  recalc();
+};
+
+// Calculate commission for each model
+function calcCommission(model){
+  const retention = C.retention;
+  if(model === 'revshare'){
+    const pct = sl('s-pct');
+    const dur = Math.min(sl('s-dur'), retention);
+    const perMo = C.price * pct / 100;
+    return { total: perMo * dur, perMo: perMo, dur: dur, label: pct+'% x '+dur+'mo = $'+Math.round(perMo*dur).toLocaleString(), ongoing: true };
+  }
+  if(model === 'onetime'){
+    const flat = sl('s-flat');
+    return { total: flat, perMo: 0, dur: 0, label: '$'+flat+' one-time', ongoing: false };
+  }
+  // hybrid: upfront + recurring % for N months
+  const base = sl('s-base');
+  const hpct = sl('s-hpct');
+  const hdur = Math.min(sl('s-hdur'), retention);
+  const hPerMo = C.price * hpct / 100;
+  const total = base + hPerMo * hdur;
+  return { total: total, perMo: hPerMo, dur: hdur, base: base, label: '$'+base+' + '+hpct+'% x '+hdur+'mo = $'+Math.round(total).toLocaleString(), ongoing: hdur >= 3 };
+}
+
+function recalc(){
+  // Read all inputs
+  const ref = sl('s-ref');
+  const plt = sl('s-plt');
+  const liCAC = sl('s-li');
+  const emCAC = sl('s-em');
+  const out = sl('s-out');
+  const rr = sl('s-rr');
+  const cr = sl('s-cr');
+  const sr = sl('s-sr');
+  const ar = sl('s-ar');
+  const oh = sl('s-oh');
+  const sp = sl('s-sp');
+
+  // Funnel: calculate new activated partners per month
+  const responses = Math.round(out * rr / 100);
+  const calls = Math.round(responses * cr / 100);
+  const signed = Math.round(calls * sr / 100);
+  const activated = Math.round(signed * ar / 100);
+
+  // Recruitment cost = overhead / activated (derived, not manual)
+  const rec = activated > 0 ? oh / activated : oh;
+
+  // Update labels
+  $('v-ref').textContent = ref;
+  $('v-plt').textContent = plt+' mo';
+  $('v-li').textContent = '$'+liCAC.toLocaleString();
+  $('v-em').textContent = '$'+emCAC.toLocaleString();
+  $('v-out').textContent = out;
+  $('v-rr').textContent = rr+'%';
+  $('v-cr').textContent = cr+'%';
+  $('v-sr').textContent = sr+'%';
+  $('v-ar').textContent = ar+'%';
+  $('v-oh').textContent = '$'+oh.toLocaleString();
+  $('v-sp').textContent = sp;
+  // Model-specific labels
+  if($('s-pct')) $('v-pct').textContent = sl('s-pct')+'%';
+  if($('s-dur')) $('v-dur').textContent = sl('s-dur')+' mo';
+  if($('s-flat')) $('v-flat').textContent = '$'+sl('s-flat').toLocaleString();
+  if($('s-base')) $('v-base').textContent = '$'+sl('s-base').toLocaleString();
+  if($('s-hpct')) $('v-hpct').textContent = sl('s-hpct')+'%';
+  if($('s-hdur')) $('v-hdur').textContent = sl('s-hdur')+' mo';
+
+  // Active commission model
+  const comm = calcCommission(activeModel);
+  const totalCommPerRef = comm.total;
+  const refsPerPartnerLifetime = ref * plt;
+
+  // Calculate all 3 models for comparison
+  const allModels = {
+    revshare: calcCommission('revshare'),
+    onetime: calcCommission('onetime'),
+    hybrid: calcCommission('hybrid')
+  };
+
+  // Partner CAC = (overhead + recruitment + commissions) / total referrals
+  // Use activated partners from funnel for steady-state calculation
+  const steadyPartners = Math.max(sp + activated, 1);  // existing + new from funnel
+  const monthlyRefs = steadyPartners * ref;
+  const overheadPerRef = monthlyRefs > 0 ? oh / monthlyRefs : Infinity;
+  const recruitCostPerRef = activated > 0 && ref > 0 ? rec / (ref * plt) : (refsPerPartnerLifetime > 0 ? rec / refsPerPartnerLifetime : Infinity);
+  const pCAC = overheadPerRef + recruitCostPerRef + totalCommPerRef;
+
+  const pb = C.monthlyMargin > 0 ? pCAC / C.monthlyMargin : Infinity;
+  const roi12 = C.annualMargin > 0 && pCAC > 0 ? ((C.annualMargin - pCAC) / pCAC * 100) : 0;
+  const commPctMargin = C.annualMargin > 0 ? (totalCommPerRef / C.annualMargin * 100) : 0;
+
+  // ── DYNAMIC RECOMMENDATION ──
+  const cacPerModel = {};
+  let bestModel = 'revshare', bestScore = -Infinity;
+  ['revshare','onetime','hybrid'].forEach(m => {
+    const mc = allModels[m];
+    const cac = overheadPerRef + recruitCostPerRef + mc.total;
+    cacPerModel[m] = cac;
+    // Score: lower CAC is better, but ongoing models get a retention bonus
+    // Retention bonus: if partner has ongoing income, they keep referring (higher lifetime refs)
+    const retentionMultiplier = mc.ongoing ? 1.25 : 1.0;
+    const effectiveValue = C.annualMargin > 0 ? (C.annualMargin - cac) / cac * retentionMultiplier : 0;
+    if(effectiveValue > bestScore){ bestScore = effectiveValue; bestModel = m; }
+  });
+
+  const modelNames = {revshare:'Revenue Share', onetime:'One-Time Fee', hybrid:'Hybrid'};
+  const recEl = $('cm-rec');
+  const isBest = activeModel === bestModel;
+  const reasons = [];
+
+  if(bestModel === 'revshare'){
+    reasons.push('Recurring income keeps partners actively referring long-term');
+    if(C.retention >= 6) reasons.push('With '+C.retention+'-month avg retention, partner earns meaningfully over time');
+    if(allModels.revshare.total > allModels.onetime.total) reasons.push('Higher total payout ($'+Math.round(allModels.revshare.total).toLocaleString()+' vs $'+Math.round(allModels.onetime.total).toLocaleString()+'), but drives quality referrals');
+  } else if(bestModel === 'onetime'){
+    reasons.push('Lowest CAC at $'+fmt(cacPerModel.onetime));
+    if(C.retention < 6) reasons.push('Short client retention ('+C.retention+'mo) makes recurring less attractive for partners');
+    reasons.push('Simple, instant reward — good for high-volume, lower-touch programs');
+  } else {
+    const hm = allModels.hybrid;
+    reasons.push('Best of both: $'+hm.base+' upfront motivates immediately, then '+sl('s-hpct')+'% recurring for '+sl('s-hdur')+' months retains the partner');
+    reasons.push('Total payout $'+Math.round(hm.total).toLocaleString()+' — more controlled than pure revenue share');
+  }
+
+  if(isBest){
+    recEl.style.borderColor = 'rgba(52,211,153,.3)';
+    recEl.innerHTML = '<span style="color:var(--grn);font-weight:700">'+modelNames[bestModel]+' recommended</span><br>'+reasons.map(r=>'<span style="color:var(--muted)">'+r+'</span>').join('<br>');
+  } else {
+    recEl.style.borderColor = 'rgba(251,191,36,.3)';
+    recEl.innerHTML = '<span style="color:var(--amb);font-weight:700">'+modelNames[bestModel]+' would be better here</span> <span style="color:var(--muted)">(CAC $'+fmt(cacPerModel[bestModel])+' vs $'+fmt(cacPerModel[activeModel])+')</span><br>'+reasons.map(r=>'<span style="color:var(--muted)">'+r+'</span>').join('<br>');
+  }
+
+  // Channel comparison — same formula for all: annualMargin / CAC per client
+  const marginPerRef = C.annualMargin;
+  const liROI = marginPerRef / liCAC;
+  const emROI = marginPerRef / emCAC;
+  const partnerROI = pCAC > 0 ? marginPerRef / pCAC : 0;
+
+  // Advantage: how much more margin per $1 with partners vs best alternative
+  const bestAltROI = Math.max(liROI, emROI);
+  const advantage = bestAltROI > 0 ? ((partnerROI / bestAltROI - 1) * 100) : 0;
+
+  // ── KPI STRIP ──
+  $('k-pcac').textContent = fmt(pCAC, '$');
+  $('k-pcac').style.color = pCAC < Math.min(liCAC, emCAC) ? 'var(--grn)' : 'var(--amb)';
+  $('k-lcac').textContent = fmt(liCAC, '$');
+  $('k-ecac').textContent = fmt(emCAC, '$');
+  $('k-save').textContent = (advantage >= 0 ? '+' : '') + fmt(advantage) + '%';
+  $('k-save').style.color = advantage > 0 ? 'var(--grn)' : 'var(--red)';
+  $('k-pb').textContent = fmt(pb) + ' mo';
+  $('k-pb').style.color = pb <= 2 ? 'var(--grn)' : pb <= 4 ? 'var(--amb)' : 'var(--red)';
+  $('k-roi').textContent = fmt(roi12) + '%';
+  $('k-roi').style.color = roi12 > 200 ? 'var(--grn)' : roi12 > 0 ? 'var(--amb)' : 'var(--red)';
+
+  // ── CHANNEL CARDS ──
+  $('ch-li-cac').textContent = fmt(liCAC, '$');
+  $('ch-li-12').textContent = fmt(liROI, '$') + ' per $1';
+  $('ch-em-cac').textContent = fmt(emCAC, '$');
+  $('ch-em-12').textContent = fmt(emROI, '$') + ' per $1';
+  $('ch-p-cac').textContent = fmt(pCAC, '$');
+  $('ch-p-12').textContent = fmt(partnerROI, '$') + ' per $1';
+
+  // Dynamic "BEST ROI" badge — move to whichever channel has highest 12-mo value per $1
+  const channelROIs = {li: liROI, em: emROI, p: partnerROI};
+  const bestCh = Object.entries(channelROIs).sort((a,b) => b[1] - a[1])[0][0];
+  ['li','em','p'].forEach(ch => {
+    const el = $('chc-'+ch);
+    el.className = 'ch-card' + (ch === bestCh ? ' ch-card--best' : '');
+    // Color the CAC and 12-mo values
+    const cacEl = $('ch-'+ch+'-cac');
+    const roiEl = $('ch-'+ch+'-12');
+    if(ch === bestCh){
+      cacEl.style.color = 'var(--grn)';
+      roiEl.style.color = 'var(--grn)';
+    } else {
+      cacEl.style.color = 'var(--red)';
+      roiEl.style.color = 'var(--muted)';
+    }
+  });
+
+  // ── FUNNEL ──
+  const stages = [
+    {l:'Outreach', c:out},
+    {l:'Response', c:responses, r:rr},
+    {l:'Call Booked', c:calls, r:cr},
+    {l:'Partner Signed', c:signed, r:sr},
+    {l:'Activated', c:activated, r:ar}
+  ];
+  const mx = stages[0].c || 1;
+  const colors = ['var(--pri)','rgba(99,179,255,.8)','rgba(99,179,255,.6)','rgba(99,179,255,.42)','rgba(99,179,255,.28)'];
+  let fh = '';
+  for(let i=0;i<stages.length;i++){
+    const s = stages[i];
+    const p = Math.max(s.c/mx*100, 5);
+    fh += '<div class="fn-stage"><div class="fn-lbl">'+s.l+'</div><div class="fn-track"><div class="fn-fill" style="width:'+p+'%;background:'+colors[i]+'">'+s.c+'</div></div><div class="fn-cnt">'+s.c+'</div></div>';
+    if(i<stages.length-1) fh += '<div class="fn-conv">'+stages[i+1].r+'% &darr;</div>';
+  }
+  $('funnel').innerHTML = fh;
+  $('fn-partners').textContent = signed;
+  $('fn-activated').textContent = activated;
+  $('fn-costper').textContent = fmt(rec, '$');
+
+  // ── COMMISSION MODEL DETAIL ──
+  const cmNames = {revshare:'Revenue Share', onetime:'One-Time Fee', hybrid:'Hybrid'};
+  ['revshare','onetime','hybrid'].forEach(m => {
+    const mc = allModels[m];
+    const cac = overheadPerRef + recruitCostPerRef + mc.total;
+    $('cmd-'+m+'-total').textContent = fmt(mc.total, '$');
+    $('cmd-'+m+'-cac').textContent = fmt(cac, '$');
+    const el = $('cmd-'+m);
+    const isBest = m === bestModel;
+    el.className = 'comm-card' + (isBest ? ' comm-card--rec' : '');
+  });
+
+  // ── 12-MONTH PROJECTION ──
+  updateProjection(ref, rec, sp, activated, totalCommPerRef, oh);
+}
+
+function updateProjection(refsPerMo, recruitCost, startP, newPartnersPerMo, commPerRef, overhead){
+  const tb = $('proj-tb');
+  let partners = startP;
+  let cumMargin = 0, cumCost = 0, cumRefs = 0;
+  const data = [];
+
+  for(let m=1; m<=12; m++){
+    const pDisplay = Math.round(partners);
+    const refs = partners * refsPerMo;
+    const margin = refs * C.annualMargin;
+    // New partners come from funnel (activated per month), not % growth
+    const cost = overhead + newPartnersPerMo * recruitCost + refs * commPerRef;
+    cumMargin += margin;
+    cumCost += cost;
+    cumRefs += refs;
+    const cumCAC = cumRefs > 0 ? cumCost / cumRefs : Infinity;
+    const net = cumMargin - cumCost;
+    data.push({m, p:pDisplay, refs:+refs.toFixed(1), margin:Math.round(margin), cost:Math.round(cost), cumMargin:Math.round(cumMargin), cumCost:Math.round(cumCost), cumCAC:Math.round(cumCAC), net:Math.round(net)});
+    partners += newPartnersPerMo;  // linear growth from funnel output
+  }
+
+  tb.innerHTML = data.map(d =>
+    '<tr><td>M'+d.m+'</td><td>'+d.p+'</td><td>'+d.refs+'</td><td>$'+d.margin.toLocaleString()+'</td><td>$'+d.cost.toLocaleString()+'</td><td>$'+d.cumMargin.toLocaleString()+'</td><td>$'+d.cumCost.toLocaleString()+'</td><td style="color:'+(d.cumCAC<2800?'var(--grn)':'var(--red)')+'">$'+d.cumCAC.toLocaleString()+'</td><td style="color:'+(d.net>=0?'var(--grn)':'var(--red)')+'">$'+d.net.toLocaleString()+'</td></tr>'
+  ).join('');
+
+  renderChart(data);
+}
+
+function renderChart(data){
+  const box = $('proj-chart');
+  const w = box.clientWidth || 700;
+  const h = 200;
+  const pad = {t:15,r:15,b:25,l:55};
+  const pw = w-pad.l-pad.r;
+  const ph = h-pad.t-pad.b;
+  const mx = Math.max(...data.map(d=>Math.max(d.cumMargin,d.cumCost)),1);
+
+  const x = i => pad.l + (i/(data.length-1)) * pw;
+  const y = v => pad.t + ph - (v/mx)*ph;
+  const pathD = k => data.map((d,i)=>(i===0?'M':'L')+x(i).toFixed(1)+','+y(d[k]).toFixed(1)).join(' ');
+  const areaD = k => pathD(k)+' L'+x(data.length-1).toFixed(1)+','+(pad.t+ph)+' L'+pad.l+','+(pad.t+ph)+' Z';
+
+  let s = '<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">';
+
+  for(let i=0;i<=4;i++){
+    const yy=pad.t+(ph/4)*i;
+    const val=mx-(mx/4)*i;
+    s+='<line x1="'+pad.l+'" y1="'+yy+'" x2="'+(w-pad.r)+'" y2="'+yy+'" stroke="rgba(255,255,255,.04)"/>';
+    const lbl = val>=1e6?'$'+(val/1e6).toFixed(1)+'M':'$'+(val/1000).toFixed(0)+'k';
+    s+='<text x="'+(pad.l-6)+'" y="'+(yy+3)+'" fill="rgba(255,255,255,.22)" font-size="8" text-anchor="end" font-family="var(--mono)">'+lbl+'</text>';
+  }
+  data.forEach((d,i)=>{
+    if(i%2===0||i===data.length-1) s+='<text x="'+x(i)+'" y="'+(h-5)+'" fill="rgba(255,255,255,.22)" font-size="8" text-anchor="middle" font-family="var(--mono)">M'+d.m+'</text>';
+  });
+
+  s+='<path d="'+areaD('cumMargin')+'" fill="var(--grn)" opacity=".08"/>';
+  s+='<path d="'+areaD('cumCost')+'" fill="var(--red)" opacity=".06"/>';
+  s+='<path d="'+pathD('cumMargin')+'" stroke="var(--grn)" stroke-width="2" fill="none"/>';
+  s+='<path d="'+pathD('cumCost')+'" stroke="var(--red)" stroke-width="2" fill="none" stroke-dasharray="5,3"/>';
+
+  data.forEach((d,i)=>{
+    s+='<circle cx="'+x(i)+'" cy="'+y(d.cumMargin)+'" r="2.5" fill="var(--grn)"/>';
+    s+='<circle cx="'+x(i)+'" cy="'+y(d.cumCost)+'" r="2.5" fill="var(--red)"/>';
+  });
+
+  s+='</svg>';
+  box.innerHTML = s;
+}
+
+// Bind all sliders
+document.querySelectorAll('input[type="range"]').forEach(s => s.addEventListener('input', recalc));
+recalc();
+
+let rt;
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(recalc,150)});
+})();
+</script>
+</body>
+</html>
