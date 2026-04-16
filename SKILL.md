@@ -110,21 +110,24 @@ The comparison must show WHY partners win long-term even if initial CAC is highe
 
 #### 2.4 Partner CAC Formula
 
-Partner CAC must include program overhead so it responds to scale:
+Partner CAC derives recruitment cost from program overhead and the partner acquisition funnel — NOT from an arbitrary flat input:
 
 ```
-Partner CAC = overhead_per_ref + recruit_per_ref + commission_per_ref
+Partner CAC = recruit_per_ref + commission_per_ref
 
 where:
-  overhead_per_ref = monthly_program_overhead / (active_partners × refs_per_partner_per_month)
-  recruit_per_ref  = recruitment_cost / (refs_per_partner × partner_lifetime)
-  commission_per_ref = total_commission_per_referral (model-dependent)
+  activated_per_month      = outreach × response_rate × resp→call × call→signed × signed→activated
+  recruit_cost_per_partner = monthly_program_overhead / activated_per_month
+  recruit_per_ref          = recruit_cost_per_partner / (refs_per_partner × partner_lifetime)
+  commission_per_ref       = total_commission_per_referral (model-dependent)
 ```
 
 This ensures:
-- More partners → lower overhead per referral → lower CAC
+- Better funnel conversion → lower recruitment cost per partner → lower CAC
+- Higher overhead without proportional funnel improvement → higher CAC (visible feedback)
 - More referrals per partner → lower recruitment amortization → lower CAC
 - Commission is the floor — always present regardless of scale
+- Recruitment cost is a **derived display value**, not an input slider — it reacts to funnel and overhead changes
 
 #### 2.5 Pilot Plan
 
@@ -206,7 +209,7 @@ Generate a **single standalone HTML file**. Requirements:
    - Hybrid: upfront fee ($0-$2,000) + % of retainer (1-15%) + duration (1-24 mo)
    - Dynamic recommendation badge below tabs
 
-2. **Partner Activity** — referrals/partner/month, recruitment cost, partner lifetime
+2. **Partner Activity** — referrals/partner/month, partner lifetime, **recruitment cost/partner (derived display = overhead ÷ activated from funnel, NOT a slider)**
 
 3. **Competing Channels** — LinkedIn CAC, cold email CAC (benchmarks with hints)
 
@@ -251,7 +254,8 @@ Generate a **single standalone HTML file**. Requirements:
 - [ ] "BEST ROI" badge moves correctly when Partner Channel loses
 - [ ] "RECOMMENDED" badge moves between commission models
 - [ ] Recommendation text updates with specific reasons
-- [ ] Partner CAC changes when adjusting partners, referrals, overhead
+- [ ] Partner CAC changes when adjusting funnel rates, overhead, referrals per partner
+- [ ] Recruitment cost / partner is derived (overhead ÷ activated from funnel), NOT a flat slider
 - [ ] 12-month projection uses fractional compounding (no stuck-at-2 bug)
 - [ ] Cum. CAC column present in projection table
 - [ ] Funnel is interactive (all conversion rates adjustable)
@@ -265,6 +269,7 @@ Generate a **single standalone HTML file**. Requirements:
 - Do NOT use `Math.round()` on partner growth compounding — keep fractional, round only for display
 - Do NOT lump pilot budget into one number — show itemized breakdown
 - Do NOT use chart libraries — vanilla JS + CSS + SVG only
+- Do NOT use a flat slider for recruitment cost per partner — ALWAYS derive it from monthly overhead ÷ activated partners from funnel
 - Do NOT generate generic programs — every output must be specific to business inputs
 
 ## Example Invocations
